@@ -1,0 +1,73 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lattice · Materials Discovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#15223a;font:16px Arial,sans-serif}main,nav{width:min(1180px,93%);margin:auto}header{background:white;border-bottom:1px solid #dee4ec}nav,.row,button,.tools{display:flex;align-items:center;gap:10px}nav{height:72px;gap:26px}strong{font-size:23px;letter-spacing:-1px;margin-right:24px}button,select{font:600 14px Arial;color:inherit;cursor:pointer;border:1px solid #d9e0ea;background:white;border-radius:8px;padding:11px 15px;justify-content:center}button:hover{filter:brightness(.94)}nav button{height:100%;border:none;border-radius:0;color:#59677e;padding:0 4px}nav button.active{color:#215fee;box-shadow:inset 0 -3px}svg{vertical-align:middle}small,label,p{color:#607087;font-size:14px;line-height:1.5}.row{justify-content:space-between}h1{font-size:32px;letter-spacing:-1.3px;margin:0}h2{font-size:19px;letter-spacing:-.45px;margin:0}main{padding:32px 0}.primary{background:#245eea;color:white;border-color:#245eea}.grid{display:grid;grid-template-columns:345px 1fr;gap:20px;margin:24px 0 28px}article,section,dialog{background:white;border:1px solid #dee4ed;border-radius:15px;padding:23px;box-shadow:0 2px 4px #19325a05}label{display:block;font-weight:600;margin:21px 0 9px;color:#33435c}select{width:100%;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23566' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}input{width:100%;margin:15px 0 5px;accent-color:#2463ea;cursor:pointer}b{font-size:14px}i{display:inline-block;border-radius:50%;width:11px;height:11px;background:#f59853;margin-right:6px}i.blue{background:#549aff}.link{color:#205fea;border:0;background:transparent;padding:4px}.view{position:relative;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at center,#233c60,#0c172c 82%);color:white;min-height:420px}.view:before{content:'';position:absolute;inset:0;background:radial-gradient(#b2d6ff26 1px,transparent 1px) 0 0/21px 21px}canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}.overlay,.tools,.legend,.hint{position:absolute;left:22px;top:20px}.overlay{font-size:24px;font-weight:600}.view small{color:#bccbe1;font-weight:400}.tools{left:auto;right:18px;gap:6px}.tools button{background:#ffffff0d;border-color:#ffffff30;padding:9px;font-size:19px;height:36px;width:36px}.legend,.hint{top:auto;bottom:19px;font-size:14px}.hint{left:auto;right:20px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:16px 0}.cards article{padding:19px}.value{font-size:28px;font-weight:bold;margin:10px 0;letter-spacing:-1px}.cards svg{width:100%;height:55px;overflow:visible}dialog{width:min(600px,95%)}dialog::backdrop{background:#07163788}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:13px 8px;border-bottom:1px solid #e4eafa}section{overflow:auto;margin:20px 0}[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}nav{gap:10px;flex-wrap:wrap;height:auto;padding:12px 0}nav button{height:36px}strong{margin-right:auto}nav .link{margin-left:0!important}h1{font-size:24px}.hint{display:none}.view{min-height:370px}article{padding:16px}.cards article{padding:13px}.value{font-size:23px}.tools{top:auto;bottom:12px}.legend{left:12px}.cards small{font-size:12px}}
+</style>
+<header><nav><strong><svg width="35" height="36" viewBox="0 0 36 36"><path fill="#245fea" d="M17 1L33 10V27L18 35L2 26V10Z"/><path stroke="white" stroke-width="2" fill="none" d="M9 13L18 8L27 13V23L18 28L9 23Z M9 13L18 18L27 13M18 18V28"/></svg> Lattice</strong><button class=active onclick="tab(0)">Simulator</button><button onclick="tab(1)">Discovery</button><button onclick="tab(2)" id=saved>Saved</button><button class=link style="margin-left:auto" onclick="info.showModal()">ⓘ Model guide</button></nav></header>
+<main><div class=row><h1 id=title>Alloy simulator</h1><button class=primary id=action></button></div>
+<div id=sim><div class=grid><article><div class=row><h2>Parameters</h2><button class=link onclick="resetAll()">↺ Reset</button></div>
+<label for=pair>Alloy system</label><select id=pair></select>
+<label for=x>Composition <small>(at.%)</small></label><div class=row id=ratio></div><input type=range id=x min=0 max=100 value=35 aria-label="Second element atomic percent">
+<label class=row for=t>Temperature <b id=temp></b></label><input id=t type=range min=300 max=1500 step=10 value=800><div class=row><small>300 K</small><small>1500 K</small></div>
+<label for=omega>Interaction energy Ω <b id=energy style="float:right"></b></label><input id=omega type=range min=-30 max=30 value=12><div class=row><small>−30 kJ/mol</small><small>+30 kJ/mol</small></div></article>
+<div class=view id=view><canvas id=c></canvas><div class=overlay><div id=formula></div><small>FCC · Random solid solution</small></div><div class=tools><button title="Zoom out" onclick="zoom(-.1)">−</button><button title="Zoom in" onclick="zoom(.1)">+</button><button title="Reset view" onclick="home()">↺</button><button title="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():view.requestFullscreen()">⛶</button></div><div class=legend id=legend></div><small class=hint>Drag to rotate</small></div></div>
+<div class=row><h2>Estimated properties</h2><button class=link onclick="tab(1)">Explore compositions</button></div><div id=cards class=cards></div><small>Curves span 0–100 at.% of the second element. The dot marks your composition. All estimates use illustrative model inputs.</small></div>
+<div id=list hidden><p id=desc></p><select id=sorter style="max-width:310px"></select><section id=table></section></div></main>
+<dialog id=info><div class=row><h2>Model guide</h2><button onclick="info.close()">Close</button></div><p>Explore hypothetical binary FCC alloys. The viewer places atoms on 63 sites in a finite cluster, rounding counts to the nearest site. Lines connect nearest neighbors.</p><p>For second-element fraction x, mixing enthalpy is Ωx(1−x). Mixing free energy adds RT[x ln x + (1−x) ln(1−x)], with R = 8.31446 J/mol/K. Ω is a tunable scenario parameter shared across systems. Temperature changes only free energy.</p><p>Density divides mean molar mass by additive molar volume. Young’s modulus uses a volume-weighted Voigt estimate. Inputs are rounded illustrative constants held fixed.</p><div id=constants></div><p>Use for exploratory screening only. No phase equilibrium, melting, processing history or experimental validation is included. Negative mixing free energy alone cannot establish phase stability. Saved candidates stay in this browser.</p></dialog>
+<script>
+const $=id=>document.getElementById(id),D={Cu:[63.55,8.96,130],Ni:[58.69,8.9,200],Al:[26.98,2.7,69],Ag:[107.87,10.49,83],Au:[196.97,19.32,78],Pd:[106.42,12.02,121]},N=['Density','Young’s modulus','Mixing enthalpy','Mixing free energy'],U=['g/cm³','GPa','kJ/mol','kJ/mol'],colors=['#2464ed','#069988','#8656db','#e98232']
+constants.innerHTML='<table><tr><th>Atom<th>g/mol<th>g/cm³<th>GPa'+Object.entries(D).map(([k,v])=>'<tr><td>'+[k,...v].join('<td>')).join('')+'</table>'
+for(let a in D)for(let b in D)if(Object.keys(D).indexOf(b)>Object.keys(D).indexOf(a))pair.add(new Option(a+' – '+b,a+' '+b))
+let book=JSON.parse(localStorage.latticeBook||'[]'),page=0
+function state(){return [pair.value,+x.value,+t.value,+omega.value]}
+function calc([p,q,T,O]){let [a,b]=p.split(' ').map(k=>D[k]),r=q/100,s=1-r,m=s*a[0],n=r*b[0],v=m/a[1],w=n/b[1],h=O*r*s;return [(m+n)/(v+w),(v*a[2]+w*b[2])/(v+w),h,h+.00831446*T*(r&&s?r*Math.log(r)+s*Math.log(s):0)]}
+function nameOf([p,q]){let [a,b]=p.split(' ');return a+'<sub>'+(100-q)+'</sub>'+b+'<sub>'+q+'</sub>'}
+function sweep(){return Array.from({length:101},(_,i)=>[pair.value,i,+t.value,+omega.value])}
+function refresh(){
+let s=state(),[p,q,T,O]=s,[a,b]=p.split(' ')
+formula.innerHTML=nameOf(s);temp.innerText=T+' K';energy.innerText=O+' kJ/mol'
+ratio.innerHTML='<b><i></i>'+a+' '+(100-q)+'%</b><b><i class=blue></i>'+b+' '+q+'%</b>';legend.innerHTML='<i></i>'+a+'　 <i class=blue></i>'+b
+saved.innerText='Saved ('+book.length+')'
+action.innerText=book.some(r=>String(r)==String(s))?'✓ Saved':'+ Save candidate'
+action.onclick=()=>{if(!book.some(r=>String(r)==String(s))){book.push(s);persist()}else tab(2)}
+let data=sweep().map(calc)
+cards.innerHTML=N.map((n,j)=>{let v=data.map(r=>r[j]),l=Math.min(...v),h=Math.max(...v),y=i=>h==l?25:46-40*(v[i]-l)/(h-l),d=v.map((_,i)=>2*i+','+y(i)).join(' '),k=colors[j];return '<article><small>'+n+'</small><div class=value>'+v[q].toFixed(3)+' <small>'+U[j]+'</small></div><svg viewBox="0 0 200 55" preserveAspectRatio="none"><polygon points="0,55 '+d+' 200,55" fill="'+k+'13"/><polyline points="'+d+'" fill="none" stroke="'+k+'" stroke-width="2"/><circle cx="'+q*2+'" cy="'+y(q)+'" r="5" stroke="white" stroke-width="2" fill="'+k+'"/></svg></article>'}).join('')
+draw()}
+function persist(){localStorage.latticeBook=JSON.stringify(book);refresh();tab(page)}
+function resetAll(){pair.selectedIndex=0;x.value=35;t.value=800;omega.value=12;home();refresh()}
+for(let e of [pair,x,t,omega])e.oninput=refresh
+sorter.innerHTML=['Lowest density','Highest Young’s modulus','Lowest mixing enthalpy','Lowest mixing free energy'].map(n=>'<option>'+n+'</option>').join('')
+sorter.onchange=()=>tab(1);sorter.selectedIndex=3
+let rows
+function tab(i){page=i;sim.hidden=!!i;list.hidden=!i;sorter.hidden=i!=1;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i==j));$('title').innerText=['Alloy simulator','Composition discovery','Saved candidates'][i];action.disabled=false;if(!i)return refresh()
+let j=sorter.selectedIndex;rows=i==1?sweep().sort((a,b)=>(calc(a)[j]-calc(b)[j])*(j==1?-1:1)):book
+desc.innerText=i==1?pair.value.replace(' ','–')+' · '+t.value+' K · Ω = '+omega.value+' kJ/mol · 101 compositions including pure endpoints':'Select a composition to reopen its simulation.'
+action.innerText='Export CSV';action.onclick=csv;action.hidden=false
+$('table').innerHTML=rows.length?'<table><tr><th>Alloy (at.%)<th>K<th>Ω (kJ/mol)'+N.map((n,k)=>'<th>'+n+' ('+U[k]+')').join('')+rows.map((s,k)=>'<tr><td><button class=link onclick="reopen('+k+')">'+nameOf(s)+'</button><td>'+s[2]+'<td>'+s[3]+calc(s).map(v=>'<td>'+v.toFixed(4)).join('')+(i==2?'<td><button onclick="book.splice('+k+',1);persist()">Remove</button>':'')).join('')+'</table>':'No saved candidates yet. Save a composition in the simulator to compare it here.';action.disabled=!rows.length}
+function reopen(k){[pair.value,x.value,t.value,omega.value]=rows[k];tab(0);scrollTo(0,0)}
+function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['System,Second at.%,K,Omega kJ/mol,'+N.map((n,i)=>n+' '+U[i]).join(','),...rows.map(s=>[...s,...calc(s)].join(','))].join('\n')],{type:'text/csv'}));a.download='lattice.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script>
+<script>
+let A,B,Z,P=[],g=c.getContext('2d')
+for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)if(!((i+j+k)%2))P.push([i,j,k])
+P.sort((a,b)=>Math.sin(a[0]*31+a[1]*117+a[2]*53)-Math.sin(b[0]*31+b[1]*117+b[2]*53))
+function home(){A=.61;B=-.36;Z=1;draw()}
+function zoom(d){Z=Math.max(.55,Math.min(2,Z+d));draw()}
+function draw(){
+let w=c.clientWidth,h=c.clientHeight;if(!w)return
+c.width=w*2;c.height=h*2;g.scale(2,2);g.translate(w/2,h/2)
+let u=Math.min(w,h)*.145*Z,L=P.map(([a,b,d],i)=>{let z=d*Math.cos(A)-a*Math.sin(A),f=z*Math.cos(B)+b*Math.sin(B),r=u*16/(16-f);return {x:r*(a*Math.cos(A)+d*Math.sin(A)),y:r*(b*Math.cos(B)-z*Math.sin(B)),z:f,r:r*.294,i}}).sort((a,b)=>a.z-b.z)
+for(let a of L){
+for(let b of L)if(b.z>=a.z&&P[a.i].reduce((s,v,j)=>s+(v-P[b.i][j])**2,0)==2){
+let dx=b.x-a.x,dy=b.y-a.y,f=a.r/Math.hypot(dx,dy)
+g.beginPath();g.moveTo(a.x+dx*f*.94,a.y+dy*f*.94);g.lineTo(b.x,b.y);g.strokeStyle='#abc6eb99';g.lineWidth=u*.046;g.stroke()}
+let {x:X,y:Y,r:R}=a,m=g.createRadialGradient(X-R*.37,Y-R*.45,0,X,Y,R),blue=a.i<Math.round(P.length*x.value/100)
+;(blue?['#fff','#a4daff','#488ff9','#15388f','#6bafff']:['#fff','#ffdbac','#f49450','#993e24','#ffad71']).forEach((v,i)=>m.addColorStop([0,.18,.52,.91,1][i],v))
+g.beginPath();g.arc(X,Y,R,0,7);g.fillStyle=m;g.fill()}
+}
+let drag
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(drag){A+=(e.clientX-drag[0])*.012;B-=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()}}
+c.onlostpointercapture=()=>drag=null
+new ResizeObserver(draw).observe(c);home();refresh()
+</script></html>
